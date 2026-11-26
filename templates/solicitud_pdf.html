@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Solicitud {{ solicitud.NUMERO_SOLICITUD }}</title>
+<style>
+    @page {
+        size: letter portrait;
+        margin: 10mm;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 9pt;
+        line-height: 1.2;
+        color: #1a3a6b;
+        padding: 10px;
+        background: white;
+    }
+    
+    .page-container {
+        border: 2px solid #1a3a6b;
+        border-radius: 10px;
+        padding: 15px;
+        max-width: 800px;
+        margin:  auto;
+        margin-top: 40px;
+    }
+    
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #1a3a6b;
+    }
+    
+    .logo {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .header-center {
+        text-align: center;
+        flex: 1;
+        margin: 0 10px;
+    }
+    
+    .header-center h1 {
+        font-size: 10pt;
+        font-weight: bold;
+        margin: 0;
+        text-transform: uppercase;
+        color: #1a3a6b;
+    }
+    
+    .header-center h2 {
+        font-size: 10pt;
+        margin: 2px 0;
+        font-weight: bold;
+        color: #1a3a6b;
+    }
+    
+    .header-center h3 {
+        font-size: 9pt;
+        margin: 2px 0;
+        font-weight: normal;
+        color: #1a3a6b;
+    }
+    
+    .logo-right {
+        width: 60px;
+        text-align: center;
+    }
+    
+    .logo-right img {
+        width: 55px;
+        height: 55px;
+        object-fit: contain;
+    }
+    
+    .admin-period {
+        font-size: 6pt;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 2px;
+        color: #1a3a6b;
+    }
+    
+    .content {
+        margin-top: 10px;
+    }
+    
+    .fecha-line {
+        margin-bottom: 10px;
+        font-size: 9pt;
+    }
+    
+    .fecha-line .linea {
+        display: inline-block;
+        border-bottom: 1px dotted #1a3a6b;
+        min-width: 250px;
+        padding: 0 5px;
+    }
+    
+    .destinatario {
+        margin-bottom: 8px;
+    }
+    
+    .destinatario p {
+        margin: 1px 0;
+    }
+    
+    .destinatario .nombre-dest {
+        font-weight: bold;
+        font-size: 9pt;
+    }
+    
+    .sirvase {
+        margin: 8px 0;
+        font-weight: bold;
+        font-size: 9pt;
+    }
+    
+    .texto-materiales {
+        margin: 5px 0;
+        text-align: justify;
+        font-size: 9pt;
+    }
+    
+    .area-resp {
+        margin: 5px 0 10px 0;
+        font-weight: bold;
+        font-size: 9pt;
+        padding: 3px 8px;
+        border-left: 3px solid #1a3a6b;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0;
+        font-size: 8pt;
+    }
+    
+    th {
+        background-color: #1a3a6b;
+        color: white;
+        padding: 4px 3px;
+        text-align: center;
+        border: 1px solid #1a3a6b;
+        font-weight: bold;
+    }
+    
+    td {
+        padding: 4px 3px;
+        border: 1px solid #1a3a6b;
+        color: #1a3a6b;
+    }
+    
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    
+    .firma {
+        margin-top: 50px;
+        text-align: center;
+    }
+    
+    .firma .atentamente {
+        margin-bottom: 20px;
+        font-size: 9pt;
+    }
+    
+    .firma-line {
+        border-top: 1px dotted #1a3a6b;
+        width: 220px;
+        margin: 0 auto 5px auto;
+        padding-top: 5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 8pt;
+        color: #1a3a6b;
+    }
+    
+    .firma-cargo {
+        font-size: 8pt;
+        color: #1a3a6b;
+    }
+    
+    .observaciones-adic {
+        margin: 8px 0;
+        padding: 5px;
+        border: 1px solid #1a3a6b;
+        border-radius: 3px;
+        font-size: 8pt;
+    }
+    
+    .observaciones-adic strong {
+        display: block;
+        margin-bottom: 2px;
+    }
+    
+    .footer {
+        margin-top: 15px;
+        font-size: 6pt;
+        text-align: center;
+        color: #666;
+        border-top: 1px solid #ccc;
+        padding-top: 5px;
+    }
+    
+    .no-print {
+        display: none;
+    }
+</style>
+</head>
+<body>
+    <div class="page-container" id="contenidoPDF">
+        <!-- Header con logos -->
+        <div class="header">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='img/escudo_gad.jpg') }}" alt="Escudo GAD">
+            </div>
+            
+            <div class="header-center">
+                <h1>GOBIERNO AUTÓNOMO DESCENTRALIZADO DE</h1>
+                <h2>"SAN MIGUEL DE URCUQUÍ"</h2>
+                <h3>SOLICITUD DE SUMINISTROS Y MATERIALES</h3>
+            </div>
+            
+            <div class="logo-right">
+                <img src="{{ url_for('static', filename='img/logo_todos_por_urcuqui.jpg') }}" alt="Todos por Urcuquí">
+                <div class="admin-period">ADMINISTRACIÓN<br>2019 - 2023</div>
+            </div>
+        </div>
+        
+        <!-- Contenido -->
+        <div class="content">
+            <!-- ✅ FECHA Y HORA ACTUALIZADAS -->
+            <div class="fecha-line">
+                Urcuquí, a <span class="linea">
+                    {{ solicitud.FECHA_SOLICITUD }} 
+                    {% if solicitud.HORA_SOLICITUD %}
+                        {{ solicitud.HORA_SOLICITUD }}
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div class="destinatario">
+            <p><strong>Señor/a:</strong></p>
+            <p class="nombre-dest">
+                {% if solicitud.NOMBRE_APROBADO %}
+                    {{ solicitud.NOMBRE_APROBADO }}
+                {% elif solicitud.DESTINATARIO %}
+                    {{ solicitud.DESTINATARIO }}
+                {% else %}
+                    Director Administrativo
+                {% endif %}
+            </p>
+            <p><strong>Director/a:</strong></p>
+            <p>Director Administrativo</p>
+            <p>{{ solicitud.AREA_DESTINATARIO or 'Bodega' }}</p>
+        </div>
+            
+            <div class="sirvase">
+                Sirvase proveer:
+            </div>
+            
+            <div class="texto-materiales">
+                Los siguientes materiales que serán utilizados bajo mi control y responsabilidad en:
+            </div>
+            
+            <div class="area-resp">
+                {{ solicitud.AREA_RESPONSABILIDAD }}
+            </div>
+            
+            <!-- Tabla de materiales -->
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 15%;">Código</th>
+                        <th style="width: 35%;">Descripción</th>
+                        <th style="width: 10%;">Cantidad</th>
+                        <th style="width: 10%;">Unidad</th>
+                        <th style="width: 25%;">Observaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in detalles %}
+                    <tr>
+                        <td class="text-center">{{ loop.index }}</td>
+                        <td><strong>{{ d.CODIGO }}</strong></td>
+                        <td>{{ d.MATERIAL }}</td>
+                        <td class="text-center">{{ d.CANTIDAD }}</td>
+                        <td class="text-center">{{ d.UNIDAD_MEDIDA }}</td>
+                        <td>{{ d.OBSERVACION_ITEM or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if solicitud.OBSERVACIONES %}
+            <div class="observaciones-adic">
+                <strong>Observaciones adicionales:</strong>
+                {{ solicitud.OBSERVACIONES }}
+            </div>
+            {% endif %}
+            
+            <!-- ✅ Firma con información de aprobación/entrega -->
+            <div class="firma">
+                <p class="atentamente">Atentamente,</p>
+                <div class="firma-line">
+                    {{ solicitud.SOLICITANTE }}
+                </div>
+                <div class="firma-cargo">
+                    {{ solicitud.CARGO_SOLICITANTE }}<br>
+                    {{ solicitud.AREA_SOLICITANTE }}
+                </div>
+            </div>
+            
+            <!-- ✅ APROBADO POR (si aplica) -->
+            {% if solicitud.FK_ID_USUARIO_APROBADO and solicitud.FECHA_APROBACION %}
+            <div style="margin-top: 40px; text-align: center; page-break-inside: avoid;">
+                <div style="border-top: 1px dotted #1a3a6b; width: 220px; margin: 0 auto 5px auto; padding-top: 5px; font-weight: bold; font-size: 8pt;">
+                    {{ solicitud.NOMBRE_APROBADO or 'Director Administrativo' }}
+                </div>
+                <div style="font-size: 8pt; color: #1a3a6b;">
+                    Director Administrativo<br>
+                    Aprobado: {{ solicitud.FECHA_APROBACION.strftime('%d/%m/%Y %H:%M') if solicitud.FECHA_APROBACION else '' }}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- ✅ ENTREGADO POR (si aplica) -->
+            {% if solicitud.FK_ID_USUARIO_ENTREGA and solicitud.FECHA_ENTREGA %}
+            <div style="margin-top: 40px; text-align: center; page-break-inside: avoid;">
+                <div style="border-top: 1px dotted #1a3a6b; width: 220px; margin: 0 auto 5px auto; padding-top: 5px; font-weight: bold; font-size: 8pt;">
+                    {{ solicitud.NOMBRE_ENTREGA or 'Bodeguero' }}
+                </div>
+                <div style="font-size: 8pt; color: #1a3a6b;">
+                    Bodeguero<br>
+                    Entregado: {{ solicitud.FECHA_ENTREGA.strftime('%d/%m/%Y %H:%M') if solicitud.FECHA_ENTREGA else '' }}
+                </div>
+                {% if solicitud.OBSERVACION_ENTREGA %}
+                <div style="font-size: 7pt; margin-top: 5px; font-style: italic;">
+                    Obs: {{ solicitud.OBSERVACION_ENTREGA }}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        <!-- Footer -->
+        <div class="footer">
+            Documento generado el {{ now.strftime('%d/%m/%Y %H:%M') }} | 
+            Sistema de Suministros y Materiales - GAD San Miguel de Urcuquí
+        </div>
+    </div>
+
+    <!-- Botón para imprimir (solo visible en navegador) -->
+    <div style="text-align: center; margin-top: 20px;" class="no-print" id="botonesImpresion">
+        <button onclick="window.print()" style="padding: 10px 20px; background: #1a3a6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">
+            🖨️ Imprimir / Guardar como PDF
+        </button>
+        <button onclick="window.close()" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; margin-left: 10px;">
+            ✕ Cerrar
+        </button>
+    </div>
+
+    <script>
+        // Auto-imprimir al cargar (opcional)
+        // window.onload = function() { window.print(); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Solicitudes</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 10pt; color: #333; padding: 20px; }
+        h2 { text-align: center; color: #1a3a6b; border-bottom: 2px solid #1a3a6b; padding-bottom: 10px; }
+        .info-filtros { margin-bottom: 20px; font-size: 9pt; background: #f8f9fa; padding: 10px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 9pt; }
+        th { background-color: #1a3a6b; color: white; padding: 8px; text-align: left; border: 1px solid #1a3a6b; }
+        td { padding: 6px; border: 1px solid #ddd; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .footer { margin-top: 30px; text-align: center; font-size: 8pt; color: #666; border-top: 1px solid #ccc; padding-top: 10px; }
+        .no-print { text-align: center; margin-top: 20px; }
+        .btn-print { padding: 10px 20px; background: #1a3a6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h2>REPORTE DE SOLICITUDES DE SUMINISTROS</h2>
+    
+    <div class="info-filtros">
+        <strong>Fecha de generación:</strong> {{ now.strftime('%d/%m/%Y %H:%M') }}<br>
+        {% if filtros.estado %}<strong>Estado:</strong> {{ filtros.estado }} | {% endif %}
+        {% if filtros.fecha_inicio %}<strong>Desde:</strong> {{ filtros.fecha_inicio }} | {% endif %}
+        {% if filtros.fecha_fin %}<strong>Hasta:</strong> {{ filtros.fecha_fin }} | {% endif %}
+        {% if filtros.search %}<strong>Búsqueda:</strong> {{ filtros.search }}{% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>N° Solicitud</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Solicitante</th>
+                <th>Estado</th>
+                <th>Período</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if resultados %}
+                {% for r in resultados %}
+                <tr>
+                    <td>{{ r.NUMERO_SOLICITUD }}</td>
+                    <td>{{ r.FECHA }}</td>
+                    <td>{{ r.HORA_SOLICITUD or '-' }}</td>
+                    <td>{{ r.SOLICITANTE }}</td>
+                    <td>{{ r.ESTADO }}</td>
+                    <td>{{ r.PERIODO }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px;">No se encontraron solicitudes con los filtros aplicados.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Sistema de Suministros y Materiales - GAD San Miguel de Urcuquí<br>
+        Documento generado automáticamente.
+    </div>
+
+    <div class="no-print">
+        <button onclick="window.print()" class="btn-print">🖨️ Imprimir / Guardar como PDF</button>
+    </div>
+</body>
+</html>

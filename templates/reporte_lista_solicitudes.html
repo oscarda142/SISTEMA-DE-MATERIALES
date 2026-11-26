@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Solicitudes</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 10pt; color: #333; padding: 20px; }
+        h2 { text-align: center; color: #1a3a6b; border-bottom: 2px solid #1a3a6b; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .info-filtros { 
+            margin-bottom: 20px; font-size: 9pt; background: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #dee2e6; 
+        }
+        .info-filtros strong { color: #1a3a6b; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 9pt; }
+        th { background-color: #1a3a6b; color: white; padding: 8px; text-align: left; border: 1px solid #1a3a6b; }
+        td { padding: 6px; border: 1px solid #ddd; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .footer { margin-top: 30px; text-align: center; font-size: 8pt; color: #666; border-top: 1px solid #ccc; padding-top: 10px; }
+        
+        .no-print { text-align: center; margin-top: 30px; }
+        .btn-print { padding: 10px 25px; background: #1a3a6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .btn-print:hover { background: #132b50; }
+        .btn-volver { padding: 10px 25px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; text-decoration: none; }
+
+        @media print {
+            .no-print { display: none; }
+            body { padding: 0; }
+            .info-filtros { border: none; background: none; }
+        }
+    </style>
+</head>
+<body>
+    <h2>REPORTE DE SOLICITUDES DE SUMINISTROS</h2>
+    
+    <div class="info-filtros">
+        <strong>Fecha de generación:</strong> {{ now.strftime('%d/%m/%Y %H:%M') }}<br>
+        {% if filtros.estado %}<strong>Estado:</strong> {{ filtros.estado }} | {% endif %}
+        {% if filtros.fecha_inicio %}<strong>Desde:</strong> {{ filtros.fecha_inicio }} | {% endif %}
+        {% if filtros.fecha_fin %}<strong>Hasta:</strong> {{ filtros.fecha_fin }} | {% endif %}
+        {% if filtros.search %}<strong>Búsqueda:</strong> {{ filtros.search }}{% endif %}
+        {% if not filtros.estado and not filtros.fecha_inicio and not filtros.search %}
+            <em>(Mostrando todos los registros)</em>
+        {% endif %}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 15%;">N° Solicitud</th>
+                <th style="width: 10%;">Fecha</th>
+                <th style="width: 10%;">Hora</th>
+                <th style="width: 35%;">Solicitante</th>
+                <th style="width: 15%;">Estado</th>
+                <th style="width: 15%;">Período</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if resultados %}
+                {% for r in resultados %}
+                <tr>
+                    <td><strong>{{ r.NUMERO_SOLICITUD }}</strong></td>
+                    <td>{{ r.FECHA }}</td>
+                    <td>{{ r.HORA_SOLICITUD or '-' }}</td>
+                    <td>{{ r.SOLICITANTE }}</td>
+                    <td>
+                        {% if r.ESTADO == 'BORRADOR' %}
+                            Borrador
+                        {% elif r.ESTADO == 'PENDIENTE' %}
+                            Pendiente
+                        {% elif r.ESTADO == 'APROBADA' %}
+                            Aprobada
+                        {% elif r.ESTADO == 'ENTREGADA' %}
+                            Entregada
+                        {% elif r.ESTADO == 'RECHAZADA' %}
+                            Rechazada
+                        {% else %}
+                            {{ r.ESTADO }}
+                        {% endif %}
+                    </td>
+                    <td>{{ r.PERIODO }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 30px; color: #666;">
+                        No se encontraron solicitudes con los filtros aplicados.
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Sistema de Suministros y Materiales - GAD San Miguel de Urcuquí<br>
+        Documento generado automáticamente.
+    </div>
+
+    <div class="no-print">
+        <button onclick="window.print()" class="btn-print">Imprimir / Guardar como PDF</button>
+        <br><br>
+        <a href="{{ url_for('solicitudes') }}" class="btn-volver">Volver al listado</a>
+    </div>
+</body>
+</html>

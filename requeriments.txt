@@ -1,0 +1,6 @@
+Flask==3.0.0
+Flask-MySQLdb==2.0.0
+python-dotenv==1.0.0
+Werkzeug==3.0.1
+bcrypt==5.0.0
+openpyxl==3.1.5

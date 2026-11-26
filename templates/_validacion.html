@@ -1,0 +1,4 @@
+{% macro aviso_campo(id, nombre=none) -%}
+{% set aviso = (errores|default({})).get(nombre or id, '') %}
+<div id="{{ id }}-error" class="aviso-campo" aria-live="polite"{% if not aviso %} hidden{% endif %}>{{ aviso }}</div>
+{%- endmacro %}

@@ -1,0 +1,7 @@
+{% for categoria, mensaje in mensajes %}
+<div class="alert alert-{{ categoria }} alert-dismissible fade show" role="{{ 'status' if categoria == 'success' else 'alert' }}">
+    {% if categoria == 'success' %}<i class="bi bi-check-circle me-1" aria-hidden="true"></i>{% endif %}
+    {{ mensaje }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+</div>
+{% endfor %}

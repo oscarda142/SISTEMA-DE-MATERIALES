@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Sistema de Suministros{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-speedometer2"></i> Panel de Control</h2>
+            <p class="text-muted">
+                Bienvenido, {{ session.nombre_persona }} - {{ session.rol }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas -->
+    <div class="row">
+        <!-- ✅ Solicitudes Pendientes: Visible para TODOS -->
+        <div class="col-md-{{ '3' if session.rol == 'Bodeguero' else '6' }} mb-4">
+            <div class="card bg-primary text-white h-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">
+                                {% if session.rol == 'Director' %}
+                                    Solicitudes Pendientes de Aprobar
+                                {% elif session.rol == 'Bodeguero' %}
+                                    Solicitudes Pendientes de Entregar
+                                {% else %}
+                                    Mis Solicitudes Pendientes
+                                {% endif %}
+                            </h6>
+                            <h2 class="mb-0 mt-2">{{ solicitudes_pendientes }}</h2>
+                        </div>
+                        <i class="bi bi-hourglass-split" style="font-size: 3rem; opacity: 0.3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ✅ Solicitudes Aprobadas: Visible para TODOS -->
+        <div class="col-md-{{ '3' if session.rol == 'Bodeguero' else '6' }} mb-4">
+            <div class="card bg-success text-white h-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Solicitudes Aprobadas</h6>
+                            <h2 class="mb-0 mt-2">{{ solicitudes_aprobadas }}</h2>
+                        </div>
+                        <i class="bi bi-check-circle" style="font-size: 3rem; opacity: 0.3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ✅ Stock Crítico: SOLO BODEGUERO -->
+        {% if session.rol == 'Bodeguero' %}
+        <div class="col-md-3 mb-4">
+            <div class="card bg-warning text-white h-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Stock Crítico</h6>
+                            <h2 class="mb-0 mt-2">{{ stock_critico }}</h2>
+                        </div>
+                        <i class="bi bi-exclamation-triangle" style="font-size: 3rem; opacity: 0.3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ✅ Total Materiales: SOLO BODEGUERO -->
+        <div class="col-md-3 mb-4">
+            <div class="card bg-info text-white h-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Materiales</h6>
+                            <h2 class="mb-0 mt-2">{{ total_materiales }}</h2>
+                        </div>
+                        <i class="bi bi-boxes" style="font-size: 3rem; opacity: 0.3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Acciones Rápidas</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- ✅ Nueva Solicitud: Solo para usuarios que pueden solicitar (NO Bodeguero) -->
+                {% if session.puede_solicitar and session.rol != 'Bodeguero' %}
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('solicitud_nueva') }}" class="btn btn-primary w-100 py-3">
+                        <i class="bi bi-file-earmark-plus fs-3 d-block mb-2"></i>
+                        Nueva Solicitud
+                    </a>
+                </div>
+                {% endif %}
+                
+                <!-- ✅ Registrar Material: Solo Bodeguero -->
+                {% if session.rol == 'Bodeguero' %}
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('material_nuevo') }}" class="btn btn-success w-100 py-3">
+                        <i class="bi bi-box-seam fs-3 d-block mb-2"></i>
+                        Registrar Material
+                    </a>
+                </div>
+                {% endif %}
+                
+                <!-- ✅ Entrada de Stock: Solo Bodeguero -->
+                {% if session.rol == 'Bodeguero' %}
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('kardex_entrada') }}" class="btn btn-info w-100 py-3">
+                        <i class="bi bi-arrow-down-circle fs-3 d-block mb-2"></i>
+                        Entrada de Stock
+                    </a>
+                </div>
+                {% endif %}
+                
+                <!-- ✅ Ver Inventario: Solo Bodeguero -->
+                {% if session.rol == 'Bodeguero' %}
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('materiales') }}" class="btn btn-warning w-100 py-3">
+                        <i class="bi bi-clipboard-data fs-3 d-block mb-2"></i>
+                        Ver Inventario
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

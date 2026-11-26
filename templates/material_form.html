@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% from '_validacion.html' import aviso_campo with context %}
+{% block title %}{{ 'Editar' if action == 'editar' else 'Nuevo' }} Material{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-box-seam"></i> {{ 'Editar Material' if action == 'editar' else 'Nuevo Material' }}</h2>
+            <p class="text-muted">Complete la información del material</p>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-4">
+            <form id="formMaterial" method="POST" data-validar novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if action == 'editar' %}
+                <input type="hidden" name="stock_referencia" value="{{ stock_referencia }}">
+                {% endif %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="codigo" class="form-label fw-bold">Código *</label>
+                        <input type="text" name="codigo" id="codigo" class="form-control" 
+                               value="{{ material.CODIGO if material else (request.form.get('codigo') or '') }}" 
+                               placeholder="Ej: MAT-001" style="text-transform: uppercase;" minlength="3" maxlength="50" required>
+                        {{ aviso_campo('codigo') }}
+                        <div class="form-text">Código único del material (mínimo 3 caracteres)</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="categoria" class="form-label fw-bold">Categoría *</label>
+                        <input type="text" name="categoria" id="categoria" class="form-control" 
+                               value="{{ material.CATEGORIA if material else (request.form.get('categoria') or '') }}" 
+                               placeholder="Ej: Construcción, Limpieza, Oficina" maxlength="100" required>
+                        {{ aviso_campo('categoria') }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label fw-bold">Descripción *</label>
+                    <textarea name="descripcion" id="descripcion" class="form-control" rows="3" 
+                              placeholder="Descripción detallada del material" minlength="5" maxlength="200" required>{{ material.DESCRIPCION if material else (request.form.get('descripcion') or '') }}</textarea>
+                    {{ aviso_campo('descripcion') }}
+                    <div class="form-text">Mínimo 5 caracteres, máximo 200</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="unidad_medida" class="form-label fw-bold">Unidad de Medida *</label>
+                        <select name="unidad_medida" id="unidad_medida" class="form-select" required>
+                            <option value="">-- Seleccione --</option>
+                            <option value="UNIDAD" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'UNIDAD' }}>Unidad</option>
+                            <option value="CAJA" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'CAJA' }}>Caja</option>
+                            <option value="BOLSA" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'BOLSA' }}>Bolsa</option>
+                            <option value="KILO" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'KILO' }}>Kilogramo</option>
+                            <option value="LITRO" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'LITRO' }}>Litro</option>
+                            <option value="METRO" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'METRO' }}>Metro</option>
+                            <option value="ROLLO" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'ROLLO' }}>Rollo</option>
+                            <option value="PAR" {{ 'selected' if material and material.UNIDAD_MEDIDA == 'PAR' }}>Par</option>
+                            {% if unidad_anterior and unidad_anterior not in ('UNIDAD', 'CAJA', 'BOLSA', 'KILO', 'LITRO', 'METRO', 'ROLLO', 'PAR') %}
+                            <option value="{{ unidad_anterior }}" {{ 'selected' if material.UNIDAD_MEDIDA == unidad_anterior }}>{{ unidad_anterior }}</option>
+                            {% endif %}
+                        </select>
+                        {{ aviso_campo('unidad_medida') }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="stock_actual" class="form-label fw-bold">Stock Actual *</label>
+                        <input type="number" name="stock_actual" id="stock_actual" class="form-control" 
+                            value="{{ material.STOCK_ACTUAL if material else (request.form.get('stock_actual') or '') }}" 
+                            min="0" max="2147483647" step="1" placeholder="0" required>
+                        {{ aviso_campo('stock_actual') }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="precio_unitario" class="form-label fw-bold">Precio Unitario ($) *</label>
+                        <input type="number" name="precio_unitario" id="precio_unitario" class="form-control" 
+                            value="{{ material.PRECIO_UNITARIO if material else (request.form.get('precio_unitario') or '') }}" 
+                            min="0" max="99999999.99" step="0.01" placeholder="0.00" required>
+                        {{ aviso_campo('precio_unitario') }}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> {{ 'Actualizar' if action == 'editar' else 'Crear' }} Material
+                    </button>
+                    <a href="{{ url_for('materiales') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

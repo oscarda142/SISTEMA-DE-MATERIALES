@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Solicitudes - Sistema de Suministros{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-file-earmark-text"></i> Solicitudes</h2>
+            <p class="text-muted">Gestión y reportes de solicitudes de suministros</p>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <!-- ✅ NUEVO: Menú de Exportación -->
+            <div class="dropdown">
+                <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-download"></i> Exportar Reporte
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="{{ url_for('exportar_solicitudes_excel', search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}">
+                            <i class="bi bi-file-earmark-spreadsheet text-success"></i> Exportar a Excel
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" href="{{ url_for('exportar_solicitudes_pdf', search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}" target="_blank">
+                            <i class="bi bi-file-earmark-pdf text-danger"></i> Exportar a PDF
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Botón Nueva Solicitud -->
+            {% if session.puede_solicitar and session.rol != 'Bodeguero' %}
+            <a href="{{ url_for('solicitud_nueva') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nueva Solicitud
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('solicitudes') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                    <input type="text" name="search" class="form-control" 
+                        placeholder="N° solicitud o solicitante" 
+                        value="{{ search }}">
+                </div>
+                    <div class="col-md-2">
+                    <label class="form-label"><i class="bi bi-funnel"></i> Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="BORRADOR" {{ 'selected' if estado == 'BORRADOR' }}>Borrador</option>
+                        <option value="PENDIENTE" {{ 'selected' if estado == 'PENDIENTE' }}>Pendiente</option>
+                        <option value="APROBADA" {{ 'selected' if estado == 'APROBADA' }}>Aprobada</option>
+                        <option value="ENTREGADA" {{ 'selected' if estado == 'ENTREGADA' }}>Entregada</option>
+                        <option value="RECHAZADA" {{ 'selected' if estado == 'RECHAZADA' }}>Rechazada</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label"><i class="bi bi-calendar"></i> Desde</label>
+                    <input type="date" name="fecha_inicio" class="form-control" value="{{ fecha_inicio }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label"><i class="bi bi-calendar"></i> Hasta</label>
+                    <input type="date" name="fecha_fin" class="form-control" value="{{ fecha_fin }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2 w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                    <a href="{{ url_for('solicitudes') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Solicitudes -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>N° Solicitud</th>
+                            <th>Fecha</th>
+                            <th>Solicitante</th>
+                            <th>Destinatario</th>
+                            <th>Período</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if solicitudes %}
+                            {% for s in solicitudes %}
+                            <tr>
+                                <td><strong>{{ s.NUMERO_SOLICITUD }}</strong></td>
+                                <td>{{ s.FECHA_SOLICITUD }}</td>
+                                <td>{{ s.SOLICITANTE }}</td>
+                                <td>{{ s.DESTINATARIO }}</td>
+                                <td>{{ s.PERIODO }}</td>
+                                <td>
+                                    {% if s.ESTADO == 'BORRADOR' %}
+                                        <span class="badge bg-dark">{{ s.ESTADO }}</span>
+                                    {% elif s.ESTADO == 'PENDIENTE' %}
+                                        <span class="badge bg-warning text-dark">{{ s.ESTADO }}</span>
+                                    {% elif s.ESTADO == 'APROBADA' %}
+                                        <span class="badge bg-info">{{ s.ESTADO }}</span>
+                                    {% elif s.ESTADO == 'ENTREGADA' %}
+                                        <span class="badge bg-success">{{ s.ESTADO }}</span>
+                                    {% elif s.ESTADO == 'RECHAZADA' %}
+                                        <span class="badge bg-danger">{{ s.ESTADO }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ s.ESTADO }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('solicitud_detalle', id=s.ID_SOLICITUD) }}" 
+                                    class="btn btn-sm btn-outline-primary" 
+                                    title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-1"></i><br>
+                                    No hay solicitudes registradas
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if total_pages > 1 %}
+            <nav aria-label="Paginación de Solicitudes">
+                <ul class="pagination justify-content-center mb-0">
+                    <!-- Primera página -->
+                    <li class="page-item {{ 'disabled' if page == 1 }}">
+                        <a class="page-link" href="{{ url_for('solicitudes', page=1, search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+                    
+                    <!-- Página anterior -->
+                    <li class="page-item {{ 'disabled' if page == 1 }}">
+                        <a class="page-link" href="{{ url_for('solicitudes', page=page-1, search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}">
+                            <i class="bi bi-chevron-left"></i> Anterior
+                        </a>
+                    </li>
+                    
+                    <!-- Números de página -->
+                    {% for p in range([1, page-2]|max, [total_pages, page+3]|min) %}
+                        {% if p == page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ p }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('solicitudes', page=p, search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <!-- Página siguiente -->
+                    <li class="page-item {{ 'disabled' if page == total_pages }}">
+                        <a class="page-link" href="{{ url_for('solicitudes', page=page+1, search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}">
+                            Siguiente <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    
+                    <!-- Última página -->
+                    <li class="page-item {{ 'disabled' if page == total_pages }}">
+                        <a class="page-link" href="{{ url_for('solicitudes', page=total_pages, search=search, estado=estado, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

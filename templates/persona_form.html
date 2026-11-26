@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% from '_password.html' import password_field with context %}
+{% from '_validacion.html' import aviso_campo with context %}
+{% block title %}{{ 'Editar persona' if persona_id else 'Nueva persona' }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person"></i> {{ 'Editar persona' if persona_id else 'Nueva persona' }}</h2>
+        <a href="{{ url_for('personas') }}" class="btn btn-outline-secondary">Volver a personas</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('persona_editar', id=persona_id) if persona_id else url_for('persona_nueva') }}" data-validar novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="nombres" class="form-label">Nombres</label>
+                        <input id="nombres" name="nombres" class="form-control" value="{{ persona.NOMBRES or '' }}" maxlength="100" required>
+                        {{ aviso_campo('nombres') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="apellidos" class="form-label">Apellidos</label>
+                        <input id="apellidos" name="apellidos" class="form-control" value="{{ persona.APELLIDOS or '' }}" maxlength="100" required>
+                        {{ aviso_campo('apellidos') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Correo electrónico</label>
+                        <input type="email" id="email" name="email" class="form-control" value="{{ persona.EMAIL or '' }}" maxlength="100" required>
+                        {{ aviso_campo('email') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="fecha_nacimiento" class="form-label">Fecha de nacimiento</label>
+                        <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" class="form-control" value="{{ persona.FECHA_NACIMIENTO or '' }}" max="{{ fecha_actual }}" required>
+                        {{ aviso_campo('fecha_nacimiento') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" class="form-control" value="{{ persona.TELEFONO or '' }}" maxlength="20" required>
+                        {{ aviso_campo('telefono') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="celular" class="form-label">Celular</label>
+                        <input type="tel" id="celular" name="celular" class="form-control" value="{{ persona.CELULAR or '' }}" maxlength="20" required>
+                        {{ aviso_campo('celular') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="cargo" class="form-label">Cargo</label>
+                        <input id="cargo" name="cargo" class="form-control" value="{{ persona.CARGO or '' }}" maxlength="100" required>
+                        {{ aviso_campo('cargo') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="fk_id_rol" class="form-label">Rol</label>
+                        <select id="fk_id_rol" name="fk_id_rol" class="form-select" required>
+                            <option value="">Seleccione un rol</option>
+                            {% for rol in roles %}
+                            <option value="{{ rol.ID_ROL }}" {% if persona.FK_ID_ROL == rol.ID_ROL %}selected{% endif %}>{{ rol.NOMBRE_ROL }}</option>
+                            {% endfor %}
+                        </select>
+                        {{ aviso_campo('fk_id_rol') }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="fk_id_area" class="form-label">Área</label>
+                        <select id="fk_id_area" name="fk_id_area" class="form-select" required>
+                            <option value="">Seleccione un área</option>
+                            {% for area in areas %}
+                            <option value="{{ area.ID_AREA }}" {% if persona.FK_ID_AREA == area.ID_AREA %}selected{% endif %}>{{ area.NOMBRE_AREA }}</option>
+                            {% endfor %}
+                        </select>
+                        {{ aviso_campo('fk_id_area') }}
+                    </div>
+                    {% if persona_id %}
+                    <div class="col-md-6">
+                        <label for="activo" class="form-label">Estado de la cuenta</label>
+                        <select id="activo" name="activo" class="form-select" required>
+                            <option value="">Seleccione el estado</option>
+                            <option value="1" {% if persona.ACTIVO == 1 %}selected{% endif %}>Activa</option>
+                            <option value="0" {% if persona.ACTIVO == 0 %}selected{% endif %}>Inactiva</option>
+                        </select>
+                        {{ aviso_campo('activo') }}
+                    </div>
+                    {% else %}
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Contraseña inicial</label>
+                        {{ password_field('new-password', required=true, minlength=12, help_id='password-ayuda') }}
+                        <div id="password-ayuda" class="form-text">Al menos 12 caracteres.</div>
+                    </div>
+                    {% endif %}
+                </div>
+                <button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if persona_id else 'Registrar persona' }}</button>
+            </form>
+        </div>
+    </div>
+    {% if persona_id %}
+    <div class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+            <h3 class="h5 mb-3">Cambiar contraseña</h3>
+            <form method="POST" action="{{ url_for('persona_cambiar_contrasena', id=persona_id) }}" data-validar novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Nueva contraseña</label>
+                        {{ password_field('new-password', required=true, minlength=12, help_id='password-ayuda') }}
+                        <div id="password-ayuda" class="form-text">Al menos 12 caracteres.</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline-primary" type="submit">Actualizar contraseña</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/password-visibility.js') }}" defer></script>
+{% endblock %}

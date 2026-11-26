@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}Materiales - Sistema de Suministros{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-boxes"></i> Gestión de Materiales</h2>
+            <p class="text-muted">Listado de materiales disponibles en inventario</p>
+        </div>
+        <a href="{{ url_for('material_nuevo') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nuevo Material
+        </a>
+    </div>
+
+	<!-- Filtros y Búsqueda -->
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('materiales') }}" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                <input type="text" name="search" class="form-control" 
+                    placeholder="Código, descripción o categoría" 
+                    value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-funnel"></i> Categoría</label>
+                <select name="categoria" class="form-select">
+                    <option value="">Todas las categorías</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat.CATEGORIA }}" {{ 'selected' if categoria == cat.CATEGORIA }}>
+                            {{ cat.CATEGORIA }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-box-seam"></i> Nivel de Stock</label>
+                <select name="nivel_stock" class="form-select">
+                    <option value="">Todos los niveles</option>
+                    <option value="CRITICO" {{ 'selected' if nivel_stock == 'CRITICO' }}>Crítico (≤10)</option>
+                    <option value="BAJO" {{ 'selected' if nivel_stock == 'BAJO' }}>Bajo (11-50)</option>
+                    <option value="NORMAL" {{ 'selected' if nivel_stock == 'NORMAL' }}>Normal (>50)</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+                <a href="{{ url_for('materiales') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Información de paginación -->
+    <div class="alert alert-info d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-info-circle"></i> Mostrando {{ total }} materiales</span>
+        <span>Página {{ page }} de {{ total_pages }}</span>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Categoría</th>
+                            <th>Unidad</th>
+                            <th>Stock</th>
+                            <th>Nivel</th>
+                            <th>Precio Unit.</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if materiales %}
+                            {% for m in materiales %}
+                            <tr>
+                                <td><strong>{{ m.CODIGO }}</strong></td>
+                                <td>{{ m.DESCRIPCION }}</td>
+                                <td>{{ m.CATEGORIA or '-' }}</td>
+                                <td>{{ m.UNIDAD_MEDIDA }}</td>
+                                <td><strong>{{ m.STOCK_ACTUAL }}</strong></td>
+                                <td>
+                                    {% if m.NIVEL_STOCK == 'CRÍTICO' %}
+                                        <span class="badge bg-danger">{{ m.NIVEL_STOCK }}</span>
+                                    {% elif m.NIVEL_STOCK == 'BAJO' %}
+                                        <span class="badge bg-warning text-dark">{{ m.NIVEL_STOCK }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">{{ m.NIVEL_STOCK }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>$ {{ "%.2f"|format(m.PRECIO_UNITARIO or 0) }}</td>
+                                <td>
+                                    <a href="{{ url_for('material_editar', id=m.ID_MATERIAL) }}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('material_eliminar', id=m.ID_MATERIAL) }}" class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar este material?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-1"></i><br>
+                                    No hay materiales registrados
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            {% if total_pages > 1 %}
+            <nav aria-label="Paginación de Materiales">
+                <ul class="pagination justify-content-center mb-0">
+                    <!-- Primera página -->
+                    <li class="page-item {{ 'disabled' if page == 1 }}">
+                        <a class="page-link" href="{{ url_for('materiales', page=1) }}">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+                    
+                    <!-- Página anterior -->
+                    <li class="page-item {{ 'disabled' if page == 1 }}">
+                        <a class="page-link" href="{{ url_for('materiales', page=page-1) }}">
+                            <i class="bi bi-chevron-left"></i> Anterior
+                        </a>
+                    </li>
+                    
+                    <!-- Números de página -->
+                    {% for p in range([1, page-2]|max, [total_pages, page+3]|min) %}
+                        {% if p == page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ p }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('materiales', page=p) }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <!-- Página siguiente -->
+                    <li class="page-item {{ 'disabled' if page == total_pages }}">
+                        <a class="page-link" href="{{ url_for('materiales', page=page+1) }}">
+                            Siguiente <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    
+                    <!-- Última página -->
+                    <li class="page-item {{ 'disabled' if page == total_pages }}">
+                        <a class="page-link" href="{{ url_for('materiales', page=total_pages) }}">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

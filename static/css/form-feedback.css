@@ -1,0 +1,19 @@
+.aviso-campo {
+	margin-top: 0.375rem;
+	color: #a51d20;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.aviso-campo[hidden] {
+	display: none;
+}
+
+[data-validar] [aria-invalid='true'],
+[data-validar] [aria-invalid='true']:focus {
+	border-color: #a51d20;
+}
+
+[data-validar] [aria-invalid='true']:focus {
+	box-shadow: 0 0 0 0.2rem rgb(165 29 32 / 18%);
+}

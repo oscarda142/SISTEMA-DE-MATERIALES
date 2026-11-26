@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+{% from '_validacion.html' import aviso_campo with context %}
+{% block title %}Detalle Solicitud {{ solicitud.NUMERO_SOLICITUD }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-file-earmark-text"></i> Detalle de Solicitud</h2>
+            <p class="text-muted">Solicitud N°: <strong>{{ solicitud.NUMERO_SOLICITUD }}</strong></p>
+        </div>
+        <div>
+            <a href="{{ url_for('solicitud_pdf', id=solicitud.ID_SOLICITUD) }}" class="btn btn-success me-2" target="_blank">
+                <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+            </a>
+            <a href="{{ url_for('solicitudes') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- ✅ MENSAJES INFORMATIVOS -->
+    {% if puede_aprobar %}
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle"></i> 
+        <strong>Como Director,</strong> puede aprobar o rechazar esta solicitud. 
+        Si la aprueba, será enviada automáticamente al Bodeguero.
+    </div>
+    {% endif %}
+    
+    {% if puede_entregar %}
+    <div class="alert alert-success mb-4">
+        <i class="bi bi-info-circle"></i> 
+        <strong>Como Bodeguero,</strong> puede entregar esta solicitud aprobada. 
+        El stock se descontará automáticamente.
+    </div>
+    {% endif %}
+
+    <!-- ✅ MENSAJES PARA EL SOLICITANTE -->
+    {% if es_solicitante %}
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            {% if solicitud.ESTADO == 'BORRADOR' %}
+                {% if not detalles %}
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        <strong> Solicitud en borrador:</strong><br>
+                        Use el botón <strong>"Agregar Material"</strong> en la sección de Materiales Solicitados.
+                    </div>
+                {% else %}
+                    <div class="alert alert-success mb-3">
+                        <i class="bi bi-check-circle"></i> 
+                        <strong> La solicitud tiene {{ detalles|length }} material(es).</strong>
+                    </div>
+                    
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConfirmarEnvio">
+                        <i class="bi bi-send"></i> 
+                        {% if session.rol == 'Director' %}
+                            Enviar al Bodeguero
+                        {% else %}
+                            Enviar a Aprobación
+                        {% endif %}
+                    </button>
+                {% endif %}
+                
+            {% elif solicitud.ESTADO == 'APROBADA' and session.rol == 'Director' %}
+                <div class="alert alert-success mb-0">
+                    <i class="bi bi-check-circle"></i> 
+                    <strong>✅ Solicitud aprobada automáticamente.</strong><br>
+                    Ha sido enviada directamente al Bodeguero para entrega.
+                </div>
+                
+            {% elif solicitud.ESTADO == 'PENDIENTE' %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-clock"></i> 
+                    <strong>Su solicitud está pendiente de aprobación.</strong><br>
+                    El Director la revisará pronto.
+                </div>
+                
+            {% elif solicitud.ESTADO == 'APROBADA' and session.rol != 'Director' %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-truck"></i> 
+                    <strong>Su solicitud fue aprobada.</strong><br>
+                    El Bodeguero la entregará pronto.
+                </div>
+                
+            {% elif solicitud.ESTADO == 'ENTREGADA' %}
+                <div class="alert alert-success mb-0">
+                    <i class="bi bi-check-circle"></i> 
+                    <strong>Solicitud completada.</strong> El material ha sido entregado.
+                </div>
+                
+            {% elif solicitud.ESTADO == 'RECHAZADA' %}
+                <div class="alert alert-danger mb-0">
+                    <i class="bi bi-x-circle"></i> 
+                    <strong>Solicitud rechazada por el Director.</strong>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Información de la Solicitud -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-info-circle"></i> Información General
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Solicitante:</strong><br />
+                    {{ solicitud.SOLICITANTE }}<br />
+                    <small class="text-muted">{{ solicitud.CARGO_SOLICITANTE }}</small><br />
+                    <small class="text-muted">{{ solicitud.AREA_SOLICITANTE }}</small>
+                </div>
+                <div class="col-md-3">
+                    <strong>Destinatario:</strong><br />
+                    {{ solicitud.DESTINATARIO }}<br />
+                    <small class="text-muted">{{ solicitud.CARGO_DESTINATARIO }}</small><br />
+                    <small class="text-muted">{{ solicitud.AREA_DESTINATARIO }}</small>
+                </div>
+                <div class="col-md-3">
+                    <strong>Fecha:</strong> {{ solicitud.FECHA_SOLICITUD }}<br />
+                    <strong>Período:</strong> {{ solicitud.PERIODO }}<br />
+                    <strong>Área Resp.:</strong> {{ solicitud.AREA_RESPONSABILIDAD }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Estado:</strong><br />
+                    {% if solicitud.ESTADO == 'BORRADOR' %}
+                        <span class="badge bg-dark fs-6">{{ solicitud.ESTADO }}</span>
+                    {% elif solicitud.ESTADO == 'PENDIENTE' %}
+                        <span class="badge bg-warning text-dark fs-6">{{ solicitud.ESTADO }}</span>
+                    {% elif solicitud.ESTADO == 'APROBADA' %}
+                        <span class="badge bg-info fs-6">{{ solicitud.ESTADO }}</span>
+                    {% elif solicitud.ESTADO == 'ENTREGADA' %}
+                        <span class="badge bg-success fs-6">{{ solicitud.ESTADO }}</span>
+                    {% elif solicitud.ESTADO == 'RECHAZADA' %}
+                        <span class="badge bg-danger fs-6">{{ solicitud.ESTADO }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">{{ solicitud.ESTADO }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if solicitud.OBSERVACIONES %}
+            <hr />
+            <strong>Observaciones:</strong>
+            <p>{{ solicitud.OBSERVACIONES }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Materiales Solicitados -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-boxes"></i> Materiales Solicitados</h5>
+            
+            {% if errores %}
+            <a href="#modalAgregarMaterial" class="btn btn-light btn-sm">
+                <i class="bi bi-plus-circle"></i> Agregar Material
+            </a>
+            {% elif puede_editar %}
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalAgregarMaterial">
+                <i class="bi bi-plus-circle"></i> Agregar Material
+            </button>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Código</th>
+                            <th>Material</th>
+                            <th>Cantidad</th>
+                            <th>Unidad</th>
+                            <th>Precio Unit.</th>
+                            <th>Subtotal</th>
+                            <th>Estado Entrega</th>
+                            {% if puede_aprobar or puede_entregar %}
+                            <th>Acciones</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if detalles %}
+                            {% for d in detalles %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong>{{ d.CODIGO }}</strong></td>
+                                <td>{{ d.MATERIAL }}</td>
+                                <td>{{ d.CANTIDAD }}</td>
+                                <td>{{ d.UNIDAD_MEDIDA }}</td>
+                                <td>$ {{ "%.2f"|format(d.PRECIO_UNITARIO) }}</td>
+                                <td><strong>$ {{ "%.2f"|format(d.SUBTOTAL) }}</strong></td>
+                                <td>
+                                    {% if d.ESTADO_ENTREGA == 'PENDIENTE' %}
+                                        <span class="badge bg-warning text-dark">{{ d.ESTADO_ENTREGA }}</span>
+                                    {% elif d.ESTADO_ENTREGA == 'PARCIAL' %}
+                                        <span class="badge bg-info">{{ d.ESTADO_ENTREGA }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">{{ d.ESTADO_ENTREGA }}</span>
+                                    {% endif %}
+                                </td>
+                                {% if puede_aprobar or puede_entregar %}
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal" data-bs-target="#modalEliminarMaterial"
+                                            data-id="{{ d.ID_DETALLE }}" data-material="{{ d.MATERIAL }}" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-1"></i><br />
+                                    No hay materiales agregados a esta solicitud
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                    {% if detalles %}
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="6" class="text-end">
+                                <strong>TOTAL:</strong>
+                            </td>
+                            <td colspan="3">
+                                <strong class="text-success fs-5">$ {{ "%.2f"|format(total) }}</strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ BOTONES DE ACCIÓN -->
+    {% if puede_aprobar %}
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <h5 class="mb-3"><i class="bi bi-lightning-charge"></i> Acciones del Director</h5>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalAprobar">
+                    <i class="bi bi-check-circle"></i> Aprobar Solicitud
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalRechazar">
+                    <i class="bi bi-x-circle"></i> Rechazar Solicitud
+                </button>
+            </div>
+        </div>
+    </div>
+    {% elif puede_entregar %}
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <h5 class="mb-3"><i class="bi bi-lightning-charge"></i> Acciones del Bodeguero</h5>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalEntregar">
+                    <i class="bi bi-box-seam"></i> Entregar Solicitud (Descontar Stock)
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal Agregar Material -->
+{% if puede_editar %}
+<div class="{{ 'card shadow mb-4' if errores else 'modal fade' }}" id="modalAgregarMaterial" tabindex="-1">
+    <div class="{{ '' if errores else 'modal-dialog' }}">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Agregar Material</h5>
+                {% if not errores %}<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>{% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('solicitud_agregar_material', id=solicitud.ID_SOLICITUD) }}" data-validar novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="material-solicitado" class="form-label fw-bold">Material *</label>
+                        <select id="material-solicitado" name="fk_material" class="form-select" required {% if errores and 'fk_material' in errores %}autofocus{% endif %}>
+                            <option value="">-- Seleccione un material --</option>
+                            {% for m in materiales %}
+                            <option value="{{ m.ID_MATERIAL }}" {% if errores and request.form.get('fk_material', type=int) == m.ID_MATERIAL %}selected{% endif %}>
+                                {{ m.CODIGO }} - {{ m.DESCRIPCION }} (Stock: {{ m.STOCK_ACTUAL }}) - ${{ "%.2f"|format(m.PRECIO_UNITARIO) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {{ aviso_campo('material-solicitado', 'fk_material') }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="cantidad-solicitada" class="form-label fw-bold">Cantidad *</label>
+                        <input type="number" id="cantidad-solicitada" name="cantidad" class="form-control" required min="1" max="2147483647" step="1" placeholder="Cantidad a solicitar" value="{{ request.form.get('cantidad', '') if errores else '' }}" {% if errores and 'fk_material' not in errores and 'cantidad' in errores %}autofocus{% endif %}>
+                        {{ aviso_campo('cantidad-solicitada', 'cantidad') }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="observacion-item" class="form-label fw-bold">Observación del ítem *</label>
+                        <textarea id="observacion-item" name="observacion_item" class="form-control" rows="2" placeholder="Motivo o uso del material" maxlength="200" required {% if errores and 'fk_material' not in errores and 'cantidad' not in errores %}autofocus{% endif %}>{{ request.form.get('observacion_item', '') if errores else '' }}</textarea>
+                        {{ aviso_campo('observacion-item', 'observacion_item') }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    {% if errores %}
+                    <a class="btn btn-secondary" href="{{ url_for('solicitud_detalle', id=solicitud.ID_SOLICITUD) }}">Cancelar</a>
+                    {% else %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    {% endif %}
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Agregar Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Aprobar Solicitud -->
+<div class="modal fade" id="modalAprobar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-check-circle"></i> Confirmar Aprobación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fs-5 mb-0">¿Aprobar esta solicitud?</p>
+                <p class="text-muted fs-5 mb-0">La solicitud pasará al estado aprobada y podrá ser entregada.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{{ url_for('solicitud_aprobar', id=solicitud.ID_SOLICITUD) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Sí, Aprobar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Rechazar Solicitud -->
+<div class="modal fade" id="modalRechazar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-x-circle"></i> Confirmar Rechazo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fs-5 mb-0">¿Rechazar esta solicitud?</p>
+                <p class="text-muted fs-5 mb-0">La solicitud será marcada como rechazada.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{{ url_for('solicitud_rechazar', id=solicitud.ID_SOLICITUD) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle"></i> Sí, Rechazar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Entregar Solicitud -->
+<div class="modal fade" id="modalEntregar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-box-seam"></i> Confirmar Entrega</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fs-5 mb-0">¿Entregar esta solicitud?</p>
+                <p class="text-danger fs-5 mb-0"><strong>Se descontará el stock automáticamente.</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{{ url_for('solicitud_entregar', id=solicitud.ID_SOLICITUD) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-box-seam"></i> Sí, Entregar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Material -->
+<div class="modal fade" id="modalEliminarMaterial" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-trash"></i> Confirmar Eliminación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">¿Eliminar este material de la solicitud?</p>
+                <p class="text-muted small mb-0" id="nombreMaterialEliminar"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" id="formEliminarMaterial" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Sí, Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ MODAL CONFIRMAR ENVÍO (NUEVO) -->
+<div class="modal fade" id="modalConfirmarEnvio" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-send-fill"></i> Confirmar Envío de Solicitud</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-question-circle text-primary" style="font-size: 3rem;"></i>
+                </div>
+                <p class="fs-5 text-center mb-3">¿Está seguro que desea enviar esta solicitud?</p>
+                {% if session.rol == 'Director' %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        La solicitud será enviada <strong>directamente al Bodeguero</strong> en estado <strong>APROBADA</strong>.
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        La solicitud será enviada al <strong>Director</strong> para su aprobación en estado <strong>PENDIENTE</strong>.
+                    </div>
+                {% endif %}
+                <p class="text-muted small mb-0">
+                    <strong>N° Solicitud:</strong> {{ solicitud.NUMERO_SOLICITUD }}<br>
+                    <strong>Materiales:</strong> {{ detalles|length }}
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                </button>
+                <form method="POST" action="{{ url_for('solicitud_enviar_aprobacion', id=solicitud.ID_SOLICITUD) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Sí, Enviar Solicitud
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('modalEliminarMaterial').addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var idDetalle = button.getAttribute('data-id');
+        var material = button.getAttribute('data-material');
+        document.getElementById('nombreMaterialEliminar').textContent = 'Material: ' + material;
+        document.getElementById('formEliminarMaterial').action = '/solicitudes/eliminar-material/' + idDetalle;
+    });
+</script>
+{% endblock %}

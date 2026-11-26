@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% from '_validacion.html' import aviso_campo with context %}
+{% block title %}Entrada de Stock{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-arrow-down-circle"></i> Registrar Entrada de Stock</h2>
+            <p class="text-muted">Ingrese los datos para registrar una entrada de material</p>
+        </div>
+        <a href="{{ url_for('kardex') }}" class="btn btn-info text-white">
+            <i class="bi bi-clock-history"></i> Ver Historial
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-4">
+            <form id="formEntrada" method="POST" data-validar novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="mb-3">
+                    <label for="fk_material" class="form-label fw-bold">Material *</label>
+                    <select name="fk_material" id="fk_material"
+                        class="form-select{% if 'fk_material' in errores %} border-danger{% endif %}" required>
+                        <option value="">-- Seleccione un material --</option>
+                        {% if materiales %}
+                        {% for m in materiales %}
+                        <option value="{{ m.ID_MATERIAL }}" {{ 'selected' if
+                            request.form.get('fk_material')==m.ID_MATERIAL|string }}>
+                            {{ m.CODIGO }} - {{ m.DESCRIPCION }} (Stock: {{ m.STOCK_ACTUAL }})
+                        </option>
+                        {% endfor %}
+                        {% else %}
+                        <option value="" disabled>No hay materiales disponibles</option>
+                        {% endif %}
+                    </select>
+                    {{ aviso_campo('fk_material') }}
+                    {% if not materiales %}
+                    <div class="alert alert-warning mt-2">
+                        <i class="bi bi-exclamation-triangle"></i> No hay materiales registrados.
+                        <a href="{{ url_for('material_nuevo') }}" class="alert-link">Registrar un material</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="cantidad" class="form-label fw-bold">Cantidad *</label>
+                    <input type="number" name="cantidad" id="cantidad"
+                        class="form-control{% if 'cantidad' in errores %} border-danger{% endif %}" required
+                        min="1" max="2147483647" step="1" value="{{ request.form.get('cantidad') or '' }}" placeholder="Cantidad a ingresar">
+                    {{ aviso_campo('cantidad') }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="observacion" class="form-label fw-bold">Observación *</label>
+                    <textarea name="observacion" id="observacion"
+                        class="form-control{% if 'observacion' in errores %} border-danger{% endif %}" rows="3"
+                        placeholder="Motivo de la entrada" maxlength="255" required>{{ request.form.get('observacion') or '' }}</textarea>
+                    {{ aviso_campo('observacion') }}
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Registrar Entrada
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
